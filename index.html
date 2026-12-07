@@ -99,16 +99,16 @@ ${S.tab==='Configurations'?`<p>Expiration: ${S.expiry}</p>`:''}</div></div>`}
 function cons(){
 if(S.cstate==='sync'){const n=S.sync;const L=['Connecting to source','Applying share configurations','Pulling shared data','Finalizing'];
 return `<div class=wsh><div class=badge style="background:#0f7b7b">🔗</div><h2>${S.name}</h2></div><div class=pad style="max-width:560px;margin:40px auto"><h2>Syncing shared data</h2><p>This might take a while, check back later to view progress.</p>${L.map((l,i)=>`<div class=chk>${i<n?'✅':i===n?'<span class=sp></span>':'⚪'} ${l}</div>`).join('')}</div>`}
-if(S.cstate==='done'){const x=cross();
+if(S.cstate==='done'){const x=cross();const mir=x||S.mode==='iq';const dt=new Date().toLocaleDateString();
 return `<div class=wsh><div class=badge style="background:#0f7b7b">🔗</div><h2>${S.name}</h2><span class=tag>Shared with you</span></div>
 <div class=bar><button class=btn id=sim>⏩ Fast-forward 15 min</button></div>
-<div class=grid><div><div class=kv><b>${x||S.mode==='db'?2:1}</b><span>Shared items</span></div><div class=kv><b>${S.expiry}</b><span>Expiration</span></div></div><div>
+<div class=grid><div><div class=kv><b>1</b><span>Shared items</span></div><div class=kv><b>${S.expiry}</b><span>Expiration</span></div></div><div>
 <div class=note>🔄 <b>Log shipping</b> refreshes data in this workspace every <b>15 minutes</b>. Last refresh: ${S.sync2===0?'just now':S.sync2*15+' min ago'} · Next refresh in ${15} min. ${S.sync2?`<br>Sync #${S.sync2} applied: +1,204 rows in <code>dbo.Trips</code>.`:''}</div>
 <div class=tabs><span class=on>Items</span><span>Configurations</span></div>
-<table><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr>
-${x?`<tr><td>${S.sel}</td><td>Mirrored OneLake database <span class=tag>cross-tenant</span></td><td>Read</td><td>Internal Only</td></tr><tr><td>↳ ${S.sel}</td><td>SQL analytics endpoint</td><td>Read (T-SQL)</td><td>Internal Only</td></tr>`
-:`<tr><td>${S.sel}</td><td>Warehouse <span class=tag>same-tenant</span></td><td>Read</td><td>Internal Only</td></tr>${S.mode==='iq'?'<tr><td>↳ Published tables</td><td>OneLake shortcuts</td><td>Read</td><td>Internal Only</td></tr>':'<tr><td>↳ All schemas &amp; tables</td><td>Database</td><td>Read</td><td>Internal Only</td></tr>'}`}</table>
-<p><small>${x?'Cross-tenant shares materialize as a Mirrored (OneLake) item plus a SQL analytics endpoint.':'Same-tenant shares surface the Data Warehouse item itself.'} Scope: ${modeLbl()}.</small></p>
+<table><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th><th>Status</th><th>Last modified</th></tr>
+${mir?`<tr><td>${S.sel}</td><td>MirroredOneLake</td><td>Read</td><td>Internal Only</td><td><span class=pillg>Active</span></td><td>${dt}</td></tr><tr><td>&nbsp;&nbsp;&nbsp;&#9492;&#9472; ${S.sel}</td><td>SqlAnalyticsEndpoint</td><td>Read</td><td>Internal Only</td><td></td><td></td></tr>`
+:`<tr><td>${S.sel}</td><td>Warehouse</td><td>Read</td><td>Internal Only</td><td><span class=pillg>Active</span></td><td>${dt}</td></tr>`}</table>
+<p><small>${mir?(x?'Cross-tenant':'Published-table (IQ share)')+' shares materialize as a MirroredOneLake item plus a SqlAnalyticsEndpoint.':'Same-tenant Database shares surface the Data Warehouse item itself.'} Scope: ${modeLbl()}.</small></p>
 <button class=btn id=query>Open SQL query editor</button>${S.q?`<pre style="background:#1e1e1e;color:#ddd;padding:12px;border-radius:6px">SELECT TOP 3 * FROM dbo.Trips;
 -- vendor | pickup_ts            | fare
 -- CMT    | 2026-12-04 08:01:11  | 14.50
