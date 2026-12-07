@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fabric IQ Share – Warehouse sharing mockup</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 "Segoe UI",Arial,sans-serif;color:#242424;background:#f5f5f5;height:100vh;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.top{height:48px;background:#1f1f1f;color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px}
+.top .search{flex:1;max-width:520px;margin:0 auto;background:#3a3a3a;border-radius:4px;padding:6px 10px;color:#bbb}
+.top .pill{background:#0f6cbd;border-radius:12px;padding:2px 10px;font-size:12px}
+.av{width:28px;height:28px;border-radius:50%;background:#8764b8;display:grid;place-items:center;font-size:12px}
+.main{display:flex;height:calc(100vh - 48px)}
+.rail{width:64px;background:#fff;border-right:1px solid #e0e0e0;display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:14px;font-size:10px;color:#555}
+.rail div{text-align:center;padding:4px;border-radius:4px;width:56px}.rail .on{background:#e8f3ec;color:#0b6a0b;font-weight:600}
+.rail .ico{font-size:18px;display:block}
+.content{flex:1;overflow:auto;background:#fff}
+.wsh{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #eee}
+.wsh h2{margin:0;font-size:20px}.badge{width:32px;height:32px;border-radius:6px;background:#0f6cbd;color:#fff;display:grid;place-items:center;font-weight:700}
+.bar{display:flex;gap:8px;padding:8px 20px;border-bottom:1px solid #eee}
+.btn{border:1px solid #ccc;background:#fff;border-radius:4px;padding:5px 12px}.btn:hover{background:#f3f3f3}
+.pri{background:#107c10;color:#fff;border-color:#107c10}.pri:hover{background:#0b6a0b}.pri[disabled]{background:#ccc;border-color:#ccc;cursor:not-allowed}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600;color:#555;padding:8px 12px;border-bottom:1px solid #e5e5e5;font-size:12px}
+td{padding:9px 12px;border-bottom:1px solid #f0f0f0}tr.sel td{background:#eef6ee}
+.pad{padding:12px 20px}
+.panel{position:fixed;right:0;top:48px;bottom:0;width:380px;background:#fff;border-left:1px solid #ddd;box-shadow:-4px 0 12px #0002;padding:16px;z-index:5}
+.tile{display:inline-block;width:100px;text-align:center;border:1px solid #ddd;border-radius:6px;padding:12px 4px;margin:4px;cursor:pointer;background:#fff}
+.tile:hover{border-color:#107c10;background:#f3faf3}
+.full{position:fixed;inset:48px 0 0 64px;background:#fff;z-index:6;display:flex}
+.stepper{width:200px;padding:28px 20px;border-right:1px solid #eee}
+.st{display:flex;align-items:center;gap:10px;margin-bottom:26px;color:#777}
+.st i{width:24px;height:24px;border-radius:50%;border:2px solid #ccc;display:grid;place-items:center;font-style:normal;font-size:12px}
+.st.on{color:#000;font-weight:600}.st.on i{border-color:#0f7b7b;background:#0f7b7b;color:#fff}.st.done i{border-color:#0f7b7b;background:#0f7b7b;color:#fff}
+.wbody{flex:1;padding:24px 36px;overflow:auto;max-width:980px}
+.wbody small{color:#777}.wbody h1{margin:2px 0 6px;font-size:24px}
+.card{border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin:14px 0;background:#fff}
+.opt{display:flex;gap:10px;border:1px solid #ccc;border-radius:6px;padding:12px;margin:8px 0;cursor:pointer}.opt.on{border-color:#0f7b7b;background:#eefafa}
+input[type=text],input[type=date],select{padding:7px 9px;border:1px solid #bbb;border-radius:4px;width:100%;font:inherit}
+.foot{display:flex;gap:8px;margin-top:20px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid #e0e0e0;margin:12px 0}.tabs span{padding:8px 2px;cursor:pointer}.tabs .on{border-bottom:2px solid #0f7b7b;font-weight:600}
+.grid{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:16px 20px}
+.kv{border:1px solid #e0e0e0;border-radius:8px;padding:12px;margin-bottom:10px}.kv b{font-size:22px;display:block}.kv span{color:#666;font-size:12px}
+.pillg{background:#dff6dd;color:#107c10;border-radius:10px;padding:1px 10px;font-size:12px}
+.toast{position:fixed;top:58px;right:16px;background:#fff;border-left:4px solid #107c10;box-shadow:0 2px 10px #0004;padding:12px 16px;z-index:20;border-radius:4px}
+.modal{position:fixed;inset:0;background:#0007;z-index:10;display:grid;place-items:center}
+.dlg{background:#fff;border-radius:8px;width:640px;max-height:90vh;overflow:auto;padding:22px}
+.sp{display:inline-block;width:14px;height:14px;border:2px solid #0f7b7b;border-top-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px}@keyframes r{to{transform:rotate(360deg)}}
+.chk{padding:6px 0}.note{background:#fff8e1;border:1px solid #f0d78c;border-radius:6px;padding:10px 12px;margin:10px 0}
+.ctl{position:fixed;right:70px;top:8px;background:#444;color:#fff;border-radius:6px;padding:6px 10px;font-size:12px;z-index:30;display:flex;gap:8px;align-items:center}
+.ctl select{width:auto;padding:2px}.ctl button{padding:2px 8px}
+.tag{font-size:11px;background:#eee;border-radius:3px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<div class="top"><span>⠿</span><b>Power BI</b><span style="color:#aaa">| Fabric</span><div class="search">Search</div><span class="pill">Fabric Trial: 42 days left</span><span>🔔</span><div class="av">AJ</div></div>
+<div class="main"><div class="rail" id="rail"></div><div class="content" id="c"></div></div>
+<div class="ctl">Demo scenario:
+<select id="scen"><option value="within">Within tenant (contoso.com)</option><option value="cross">Cross tenant (fabrikam.com)</option></select>
+<button id="reset">Restart</button></div>
+<div id="ov"></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={view:'ws',panel:false,step:0,scope:'warehouse',mode:'db',sel:'NewYorkTaxiWarehouse',email:'',expiry:'2026-12-07',tab:'Items',ctab:'Items',role:'producer',sync:0,name:'NewYorkTaxi',tws:'Data warehouse clones',toast:''};
+const cross=()=>$('#scen').value==='cross';
+const modeLbl=()=>S.mode==='db'?'Entire database (Database sharing)':'Published tables from OneLake (IQ shares)';
+function rail(){const it=S.role==='producer'?[['🏠','Home'],['➕','Create'],['🗂','OneLake catalog'],['📁','Browse'],['🖥','Workspaces']]:[['🏠','Home'],['➕','Create'],['🗂','OneLake catalog'],['📁','Browse'],['🖥','Workspaces']];
+$('#rail').innerHTML=it.map(i=>`<div><span class=ico>${i[0]}</span>${i[1]}</div>`).join('')+`<div class=on><span class=ico>▣</span>${S.role==='producer'?'NewYorkTaxiSales':S.tws}</div>`+(S.role==='producer'&&S.created?`<div><span class=ico>🔗</span>DataShare</div>`:'')+(S.role==='consumer'&&S.accepted?`<div><span class=ico>🔗</span>${S.name}</div>`:'')}
+function toast(t){S.toast=t;render();setTimeout(()=>{S.toast='';const e=$('.toast');if(e)e.remove()},3500)}
+function items(){const rows=[['DataShare','Share (preview)','You'],['NewYorkTaxiClone','Warehouse','Ambika'],['NewYorkTaxiWarehouse','Warehouse','Ambika'],['↳ NY Taxi Snapshot','Warehouse snapshot','Ambika'],['NewYorkTaxiWarehouseClone','Warehouse','Ambika']];
+return rows.filter(r=>r[0]!=='DataShare'||S.created).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+function ws(){return `<div class=wsh><div class=badge>NY</div><h2>NewYorkTaxiSales</h2></div>
+<div class=bar><button class="btn" id="newItem">＋ New item</button><button class=btn>New folder</button><button class=btn>Import</button><button class=btn>Migrate</button></div>
+<table><tr><th>Name</th><th>Type</th><th>Owner</th></tr>${items()}</table>
+${S.created?`<div class=pad><button class=btn id=openShare>Open DataShare</button></div>`:''}
+${S.panel?`<div class=panel><h3>New item</h3><b>Recents</b><div><div class=tile id=tShare>🔗<br>Share<br><small>(preview)</small></div><div class=tile>🏭<br>Sample warehouse</div><div class=tile>🏠<br>Lakehouse</div></div><p style="color:#777">All categories → Visualize data, Store data, Get data…</p></div>`:''}`}
+function wiz(){const st=['Data','Recipients','Preview'];
+const steps=st.map((s,i)=>`<div class="st ${i===S.step?'on':''} ${i<S.step?'done':''}"><i>${i<S.step?'✓':i+1}</i>${s}</div>`).join('');
+let b='';
+if(S.step===0){b=`<small>Share</small><h1>Select data</h1><p>Select supported Fabric items to include in this share.</p>
+<div class=card><b>NewYorkTaxiSales</b><br><br><input type=text placeholder="Filter by keyword"><table><tr><th></th><th>Name</th><th>Type</th><th>Region</th><th>Sensitivity</th></tr>
+${['NewYorkTaxiClone','NewYorkTaxiWarehouse','NewYorkTaxiWarehouseClone','TestRestorePointClone'].map(n=>`<tr class="${S.sel===n?'sel':''}"><td><input type=radio name=w data-w="${n}" ${S.sel===n?'checked':''}></td><td>${n}</td><td>Warehouse</td><td>East US 2 EUAP</td><td>Internal Only</td></tr>`).join('')}</table></div>
+${S.sel?`<div class=card><b>How do you want to share “${S.sel}”?</b>
+<div class="opt ${S.mode==='db'?'on':''}" data-m=db><input type=radio ${S.mode==='db'?'checked':''}><div><b>Entire database</b> <span class=tag>Database sharing</span><br><small>Shares the whole warehouse – all schemas and tables, including new ones – kept current by log shipping.</small></div></div>
+<div class="opt ${S.mode==='iq'?'on':''}" data-m=iq><input type=radio ${S.mode==='iq'?'checked':''}><div><b>Published tables from OneLake</b> <span class=tag>IQ shares</span><br><small>Shares only tables published to OneLake (Delta/Iceberg). Recipient gets read access to those tables.</small></div></div></div>`:''}`}
+if(S.step===1){b=`<small>Share</small><h1>Recipients</h1><div class=card><b>Share recipients</b><p>You can share data across tenants, using organizational accounts or service principals. Recipients will receive an email with instructions once you create the share item.</p>
+<button class=btn>Share using service principals</button><br><br><label>Email</label><input type=text id=em placeholder="Enter a name or email" value="${S.email||(cross()?'jane@fabrikam.com':'ambika@contoso.com')}"><small>Add emails of users across tenants, separated by commas</small></div>
+<div class=card><b>Configurations</b><br><label><input type=checkbox checked> Enable share expiration</label><br><br><input type=date id=ex value="${S.expiry}" style="width:200px"><br><small>Access will be automatically revoked after the set date</small></div>`}
+if(S.step===2){b=`<small>Share</small><h1>Preview</h1><div class=card><b>DataShare</b> &nbsp; Expiry ${S.expiry}<br><small>Source workspace NewYorkTaxiSales · Fabric tenant · ${modeLbl()}</small></div>
+<div class=tabs>${['Items','Recipients','Configurations'].map(t=>`<span class="ptab ${S.tab===t?'on':''}" data-t="${t}">${t}</span>`).join('')}</div>
+${S.tab==='Items'?`<table><tr><th>Shared data</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr><tr><td>${S.sel}</td><td>Warehouse</td><td>Read</td><td>Internal Only</td></tr>${S.mode==='iq'?'<tr><td>↳ Published tables (OneLake)</td><td>Delta tables</td><td>Read</td><td>Internal Only</td></tr>':'<tr><td>↳ All schemas &amp; tables</td><td>Database</td><td>Read</td><td>Internal Only</td></tr>'}</table>`:''}
+${S.tab==='Recipients'?`<table><tr><th>Selected users</th><th>Recipient type</th></tr><tr><td>${S.email||(cross()?'jane@fabrikam.com':'ambika@contoso.com')}</td><td>Organizational Account</td></tr></table>`:''}
+${S.tab==='Configurations'?`<p>Expiration: ${S.expiry}</p>`:''}`}
+return `<div class=full><div class=stepper>${steps}</div><div class=wbody>${b}<div class=foot>${S.step>0?'<button class=btn id=back>Back</button>':''}${S.step<2?`<button class="btn pri" id=next ${!S.sel?'disabled':''}>Next</button>`:'<button class="btn pri" id=share>Share</button>'}<button class=btn id=cancel>Cancel</button></div></div></div>`}
+function pshare(){const em=S.email||(cross()?'jane@fabrikam.com':'ambika@contoso.com');
+return `<div class=wsh><div class=badge style="background:#0f7b7b">🔗</div><h2>DataShare</h2><span class=tag>Share (preview)</span></div>
+<div class=bar><button class=btn>Add items</button><button class=btn>Add recipients</button><button class="btn pri" id=copy>Copy share URL</button><button class=btn id=toWs>← Workspace</button></div>
+<div class=grid><div><div class=kv><b>1</b><span>Shared with recipients</span></div><div class=kv><b>${S.accepted?'100%':'0%'}</b><span>Acceptance – ${S.accepted?1:0} of 1 accepted</span></div><div class=kv><b>1</b><span>Shared items</span></div><div class=kv><b>${S.expiry}</b><span>Expiration</span></div><div class=kv><span>Shared by You · ${new Date().toDateString()}</span></div>
+${!S.accepted?`<button class="btn pri" id=toConsumer>▶ Switch to recipient (${em})</button>`:''}</div>
+<div><div class=tabs>${['Items','Recipients','Configurations'].map(t=>`<span class="ptab ${S.tab===t?'on':''}" data-t="${t}">${t}</span>`).join('')}</div>
+${S.tab==='Items'?`<table><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th><th>Status</th><th>Last modified</th></tr><tr><td>${S.sel}</td><td>Warehouse</td><td>Read</td><td>Internal Only</td><td><span class=pillg>Active</span></td><td>${new Date().toLocaleDateString()}</td></tr></table><p><small>Scope: ${modeLbl()}</small></p>`:''}
+${S.tab==='Recipients'?`<table><tr><th>Recipient</th><th>Type</th><th>Status</th></tr><tr><td>${em}</td><td>${cross()?'Cross-tenant organizational account':'Same-tenant user'}</td><td>${S.accepted?'Accepted':'Pending'}</td></tr></table>`:''}
+${S.tab==='Configurations'?`<p>Expiration: ${S.expiry}</p>`:''}</div></div>`}
+function cons(){
+if(S.cstate==='sync'){const n=S.sync;const L=['Connecting to source','Applying share configurations','Pulling shared data','Finalizing'];
+return `<div class=wsh><div class=badge style="background:#0f7b7b">🔗</div><h2>${S.name}</h2></div><div class=pad style="max-width:560px;margin:40px auto"><h2>Syncing shared data</h2><p>This might take a while, check back later to view progress.</p>${L.map((l,i)=>`<div class=chk>${i<n?'✅':i===n?'<span class=sp></span>':'⚪'} ${l}</div>`).join('')}</div>`}
+if(S.cstate==='done'){const x=cross();
+return `<div class=wsh><div class=badge style="background:#0f7b7b">🔗</div><h2>${S.name}</h2><span class=tag>Shared with you</span></div>
+<div class=bar><button class=btn id=sim>⏩ Fast-forward 15 min</button></div>
+<div class=grid><div><div class=kv><b>${x||S.mode==='db'?2:1}</b><span>Shared items</span></div><div class=kv><b>${S.expiry}</b><span>Expiration</span></div></div><div>
+<div class=note>🔄 <b>Log shipping</b> refreshes data in this workspace every <b>15 minutes</b>. Last refresh: ${S.sync2===0?'just now':S.sync2*15+' min ago'} · Next refresh in ${15} min. ${S.sync2?`<br>Sync #${S.sync2} applied: +1,204 rows in <code>dbo.Trips</code>.`:''}</div>
+<div class=tabs><span class=on>Items</span><span>Configurations</span></div>
+<table><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr>
+${x?`<tr><td>${S.sel}</td><td>Mirrored OneLake database <span class=tag>cross-tenant</span></td><td>Read</td><td>Internal Only</td></tr><tr><td>↳ ${S.sel}</td><td>SQL analytics endpoint</td><td>Read (T-SQL)</td><td>Internal Only</td></tr>`
+:`<tr><td>${S.sel}</td><td>Warehouse <span class=tag>same-tenant</span></td><td>Read</td><td>Internal Only</td></tr>${S.mode==='iq'?'<tr><td>↳ Published tables</td><td>OneLake shortcuts</td><td>Read</td><td>Internal Only</td></tr>':'<tr><td>↳ All schemas &amp; tables</td><td>Database</td><td>Read</td><td>Internal Only</td></tr>'}`}</table>
+<p><small>${x?'Cross-tenant shares materialize as a Mirrored (OneLake) item plus a SQL analytics endpoint.':'Same-tenant shares surface the Data Warehouse item itself.'} Scope: ${modeLbl()}.</small></p>
+<button class=btn id=query>Open SQL query editor</button>${S.q?`<pre style="background:#1e1e1e;color:#ddd;padding:12px;border-radius:6px">SELECT TOP 3 * FROM dbo.Trips;
+-- vendor | pickup_ts            | fare
+-- CMT    | 2026-12-04 08:01:11  | 14.50
+-- VTS    | 2026-12-04 08:03:42  | 9.00
+-- CMT    | 2026-12-04 08:05:09  | 22.75</pre>`:''}</div></div>`}
+return `<div class=wsh><div class=badge>${S.tws[0]}</div><h2>My workspace</h2></div><div class=pad><p>You received an email: <i>“Ambika shared “DataShare” with you”.</i></p><button class="btn pri" id=openInv>Open share link</button></div>`}
+function dlg(){if(S.role==='consumer'&&S.cstate==='preview'){const ok=S.name&&S.tws;
+return `<div class=modal><div class=dlg><small>Fabric IQ Share</small><h2>Preview incoming share</h2><label>Item name*</label><input type=text id=iname value="${S.name}"><br><br><label>Select workspace*</label><select id=iws><option>Data warehouse clones</option><option>Analytics</option></select>
+<div class=card><div style="display:flex;gap:10px;align-items:center"><div class=av>MI</div><div><b>${cross()?'fabrikam→contoso (other tenant)':'contoso.com'}</b><br><small>Fabric tenant · Share expiration ${S.expiry}</small></div></div></div>
+<table><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr><tr><td>${S.sel}</td><td>Warehouse</td><td>Read</td><td>Internal Only</td></tr></table>
+<div class=foot><button class="btn pri" id=accept ${ok?'':'disabled'}>Accept and create item</button><button class=btn id=decl>Cancel</button></div></div></div>`}return ''}
+function render(){rail();const c=$('#c');
+c.innerHTML=S.role==='consumer'?cons():(S.view==='ws'?ws():S.view==='share'?pshare():ws());
+$('#ov').innerHTML=(S.view==='wiz'&&S.role==='producer'?wiz():'')+dlg()+(S.toast?`<div class=toast>${S.toast}</div>`:'');bind()}
+function bind(){const on=(s,f)=>{const e=document.querySelector(s);if(e)e.onclick=f};
+on('#newItem',()=>{S.panel=!S.panel;render()});on('#tShare',()=>{S.panel=false;S.view='wiz';S.step=0;render()});
+on('#openShare',()=>{S.view='share';render()});on('#toWs',()=>{S.view='ws';render()});
+document.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.w;render()});
+document.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m;render()});
+document.querySelectorAll('.ptab').forEach(e=>e.onclick=()=>{S.tab=e.dataset.t;render()});
+on('#next',()=>{const em=$('#em');if(em)S.email=em.value;const ex=$('#ex');if(ex)S.expiry=ex.value;S.step++;S.tab='Items';render()});
+on('#back',()=>{const em=$('#em');if(em)S.email=em.value;S.step--;render()});
+on('#cancel',()=>{S.view='ws';render()});
+on('#share',()=>{S.created=true;S.view='share';S.tab='Items';toast("Share created — 'DataShare' is now shared.")});
+on('#copy',()=>toast('Share URL copied to clipboard'));
+on('#toConsumer',()=>{S.role='consumer';S.cstate=null;render()});
+on('#openInv',()=>{S.cstate='preview';render()});on('#decl',()=>{S.cstate=null;render()});
+on('#accept',()=>{S.name=$('#iname').value;S.tws=$('#iws').value;S.accepted=true;S.cstate='sync';S.sync=0;toast(`Share accepted — '${S.name}' is now in your workspace.`);
+const t=setInterval(()=>{S.sync++;if(S.sync>=4){clearInterval(t);S.cstate='done';S.sync2=0}render()},1100)});
+on('#sim',()=>{S.sync2++;render()});on('#query',()=>{S.q=true;render()});
+const nm=$('#iname');if(nm)nm.oninput=()=>{S.name=nm.value;const a=$('#accept');if(a)a.disabled=!nm.value}}
+$('#scen').onchange=()=>{Object.assign(S,{email:''});render()};
+$('#reset').onclick=()=>{const k={view:'ws',panel:false,step:0,mode:'db',sel:'NewYorkTaxiWarehouse',email:'',role:'producer',cstate:null,created:false,accepted:false,sync2:0,q:false,tab:'Items',name:'NewYorkTaxi'};Object.assign(S,k);render()};
+render();
+</script></body></html>
