@@ -190,7 +190,7 @@ if(S.role==='p'&&S.view==='wiz')h=wsView()+wizard();
 m.innerHTML=h+dlg()+(S.toast?`<div class="toast">${S.toast}</div>`:'');bind()}
 function bind(){const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const grab=()=>{const e=$('#em');if(e)S.email=e.value;const x=$('#ex');if(x)S.exp=x.value};
-on('#newItem',()=>{S.panel=!S.panel;draw()});on('#xp',()=>{S.panel=false;draw()});on('#tShare',()=>newShare()&&0||draw());
+on('#newItem',()=>{S.panel=!S.panel;draw()});on('#xp',()=>{S.panel=false;draw()});on('#tShare',()=>{newShare();draw()});
 $$('[data-go]').forEach(e=>e.onclick=()=>{loadShare(+e.dataset.go);S.view='share';S.tab='Items';draw()});
 $$('[data-wh]').forEach(e=>e.onclick=()=>{S.whSel=e.dataset.wh;S.view='whv';draw()});
 $$('[data-r]').forEach(e=>e.onclick=()=>{const r=e.dataset.r;if(S.role==='p'){if(r==='ws'){S.view='ws'}else{loadShare(+r);S.view='share';S.tab='Items'}}else{if(r==='ws'){S.clist=true}else{loadShare(+r);S.clist=false}}draw()});
