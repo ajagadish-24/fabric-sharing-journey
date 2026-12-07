@@ -85,33 +85,36 @@ const li=(p,l,on)=>`<div class="ri ${on?'on':''}"><svg width="22" height="22" vi
 const IC={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',cop:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',create:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',cat:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/>',browse:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>',wss:'<rect x="3" y="4" width="8" height="8"/><rect x="13" y="4" width="8" height="8"/><rect x="3" y="14" width="8" height="6"/><rect x="13" y="14" width="8" height="6"/>'};
 /* ---------- state ---------- */
 const D={mode:'iq',sel:'NewYorkTaxiWarehouse',email:'',exp:'2026-12-15'};
-let S;const fresh=()=>({role:'p',view:'ws',panel:false,step:0,tab:'Items',created:false,accepted:false,cs:null,syncN:0,ff:0,toast:'',open:null,...D});
+let S;const fresh=()=>({role:'p',view:'ws',panel:false,step:0,tab:'Items',created:false,accepted:false,cs:null,syncN:0,ff:0,toast:'',open:null,shares:[],cur:-1,cx:false,shName:'DataShare',name:'NewYorkTaxi',clist:false,whSel:null,...D});
 S=fresh();
-const cross=()=>$('#scen').value==='cross';
+const K=['sel','mode','email','exp','accepted','cs','name','ff','open','ran','cx','shName','tab','syncN'];
+function saveCur(){if(S.cur>=0){const o={};K.forEach(k=>o[k]=S[k]);S.shares[S.cur]=o}}
+function loadShare(i){saveCur();S.cur=i;Object.assign(S,S.shares[i]);S.created=true}
+function newShare(pre){saveCur();S.cur=-1;S.created=false;Object.assign(S,{...D,sel:pre||D.sel,email:'',accepted:false,cs:null,ff:0,open:null,ran:false,tab:'Items',name:'NewYorkTaxi',clist:false});S.role='p';S.view='wiz';S.step=0;S.panel=false}
+const cross=()=>S.cur>=0?S.cx:$('#scen').value==='cross';
 const rcpt=()=>S.email||(cross()?'jane@fabrikam.com':'ambika@contoso.com');
 const isMir=()=>S.mode==='iq';
-const modeName=()=>isMir()?'MirroredOneLake (IQ share)':'Self (data warehouse share)';
+const modeName=()=>isMir()?'MirroredOneLake (IQ share)':'Database sharing (entire database)';
 const dt=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const cTenant=()=>cross()?'fabrikam.com':'contoso.com';
 /* ---------- chrome ---------- */
 function chrome(){
 const p=S.role==='p';
-$('#crumb').textContent=S.open?'| '+S.open:(p?'| NewYorkTaxiSales':'| '+(S.created?'Data warehouse clones':'My workspace'));
+$('#crumb').textContent=p?'| NewYorkTaxiSales':'| Data warehouse clones';
 $('#tav').textContent=p?'AJ':(cross()?'JD':'AM');
 const rail=[li(IC.home,'Home'),li(IC.cop,'Copilot'),li(IC.create,'Create'),li(IC.cat,'OneLake'),li(IC.browse,'Browse'),li(IC.wss,'Workspaces')];
 const ws=p?'NewYorkTaxiSales':'Data warehouse clones';
-rail.push(`<div class="ri on">${ic('ws',22)}${ws.length>14?ws.slice(0,13)+'…':ws}</div>`);
-if(p&&S.created)rail.push(`<div class="ri">${ic('share',22)}DataShare</div>`);
-if(!p&&S.accepted)rail.push(`<div class="ri">${ic('share',22)}NewYorkTaxi</div>`);
+rail.push(`<div class="ri on" data-r="ws" style="cursor:pointer">${ic('ws',22)}${ws.length>14?ws.slice(0,13)+'…':ws}</div>`);
+S.shares.forEach((sh,i)=>{if(p)rail.push(`<div class="ri" data-r="${i}" style="cursor:pointer">${ic('share',22)}${sh.shName}</div>`);else if(sh.accepted)rail.push(`<div class="ri" data-r="${i}" style="cursor:pointer">${ic('share',22)}${sh.name.length>12?sh.name.slice(0,11)+'…':sh.name}</div>`)});
 $('#rail').innerHTML=rail.join('')}
 function toast(t){S.toast=t;draw();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast='';draw()},3800)}
 /* ---------- producer ---------- */
 function wsView(){
-const rows=[...(S.created?[['share','DataShare','Share (preview)','You']]:[]),['wh','NewYorkTaxiClone','Warehouse','Ambika'],['wh','NewYorkTaxiWarehouse','Warehouse','Ambika'],['snap','NY Taxi Snapshot','Warehouse snapshot','Ambika',1],['wh','NewYorkTaxiWarehouseClone','Warehouse','Ambika'],['lh','TaxiLakehouse','Lakehouse','Ambika']];
+const rows=[...S.shares.map((sh,i)=>['share',sh.shName,'Share (preview)','You',0,i]),['wh','NewYorkTaxiClone','Warehouse','Ambika'],['wh','NewYorkTaxiWarehouse','Warehouse','Ambika'],['snap','NY Taxi Snapshot','Warehouse snapshot','Ambika',1],['wh','NewYorkTaxiWarehouseClone','Warehouse','Ambika'],['lh','TaxiLakehouse','Lakehouse','Ambika']];
 return `<div class="ph">${ic('ws',32)}<div><h1>NewYorkTaxiSales</h1><div class="sub">Fabric tenant · contoso.com</div></div></div>
 <div class="tb"><button class="btn o" id="newItem">＋ New item</button><button class="btn">New folder</button><button class="btn">Import</button><button class="btn">Migrate</button><button class="btn">Create deployment pipeline</button></div>
 <div class="pad"><table><thead><tr><th>Name</th><th>Type</th><th>Owner</th><th>Refreshed</th><th>Sensitivity</th></tr></thead><tbody>
-${rows.map(r=>`<tr ${r[1]==='DataShare'?'class="go" data-go="share" style="cursor:pointer"':''}><td><div class="nm">${r[4]?'<span class="l"></span>':''}${ic(r[0],20)}${r[1]}</div></td><td>${r[2]}</td><td>${r[3]}</td><td>—</td><td>Internal Only</td></tr>`).join('')}</tbody></table></div>
+${rows.map(r=>`<tr style="cursor:pointer" ${r[0]==='share'?`data-go="${r[5]}"`:r[0]==='wh'?`data-wh="${r[1]}"`:''}><td><div class="nm">${r[4]?'<span class="l"></span>':''}${ic(r[0],20)}${r[1]}</div></td><td>${r[2]}</td><td>${r[3]}</td><td>—</td><td>Internal Only</td></tr>`).join('')}</tbody></table></div>
 ${S.panel?`<div class="side"><div style="display:flex"><h3>New item</h3><button class="btn" style="margin-left:auto" id="xp">✕</button></div>
 <div class="tabs"><span class="on">Favorites</span><span>All items</span></div><h4>Recents</h4>
 <div class="tiles"><div class="tile" id="tShare">${ic('share',32)}Share <span class="tag g">preview</span></div><div class="tile">${ic('wh',32)}Sample warehouse</div><div class="tile">${ic('lh',32)}Lakehouse</div></div>
@@ -128,67 +131,81 @@ if(S.step===0)b=`<h3>Select data</h3><div style="color:#616161">Select a support
 <table><thead><tr><th></th><th>Name</th><th>Type</th><th>Capacity region</th><th>Owner</th><th>Sensitivity</th></tr></thead><tbody>${WHS.map(n=>`<tr data-w="${n}" style="cursor:pointer"><td><input type="radio" ${S.sel===n?'checked':''}></td><td><div class="nm">${ic('wh',18)}${n}</div></td><td>Warehouse</td><td>East US 2 EUAP</td><td>Ambika</td><td>Internal Only</td></tr>`).join('')}</tbody></table></div>
 <div class="card"><b>How should this warehouse be shared?</b><div style="color:#616161;margin-bottom:10px">Choose the IQ share mode for “${S.sel}”.</div><div class="modes">
 <div class="mode ${S.mode==='iq'?'on':''}" data-m="iq"><div class="nm"><input type="radio" ${S.mode==='iq'?'checked':''}><b>MirroredOneLake</b><span class="tag b">IQ share</span></div><div style="color:#616161;margin-top:6px">Shares the published OneLake tables. The recipient sees a mirrored item with a SQL analytics endpoint.</div><div class="res">${resHTML('iq')}</div></div>
-<div class="mode ${S.mode==='self'?'on':''}" data-m="self"><div class="nm"><input type="radio" ${S.mode==='self'?'checked':''}><b>Self (DW share)</b><span class="tag o">In progress</span></div><div style="color:#616161;margin-top:6px">Shares the entire data warehouse. Not implemented yet – currently behaves as a placeholder warehouse.</div><div class="res">${resHTML('self')}</div></div></div></div>`;
+<div class="mode ${S.mode==='db'?'on':''}" data-m="db"><div class="nm"><input type="radio" ${S.mode==='db'?'checked':''}><b>Database sharing</b><span class="tag b">Entire database</span></div><div style="color:#616161;margin-top:6px">Shares the entire data warehouse. The recipient gets the whole warehouse, including all schemas and tables.</div><div class="res">${resHTML('db')}</div></div></div></div>`;
 if(S.step===1)b=`<h3>Recipients</h3><div class="card"><b>Share recipients</b><p style="color:#424242">You can share data ${cross()?'<b>across tenants</b>':'within your tenant or across tenants'}, using organizational accounts or service principals. Recipients receive an email with instructions once you create the share item.</p>
 <button class="btn o">Share using service principals</button><div style="margin-top:12px"><label>Email</label><br><input type="text" id="em" placeholder="Enter a name or email" value="${rcpt()}"><div style="color:#616161;font-size:12px;margin-top:4px">Add emails of users across tenants, separated by commas</div></div>
 <div class="note ${cross()?'w':''}"><span>ℹ️</span><span>${cross()?'This recipient is in <b>fabrikam.com</b> – a different tenant than yours (contoso.com). The share is delivered cross-tenant.':'This recipient is in your own tenant (<b>contoso.com</b>).'}</span></div></div>
 <div class="card"><b>Configurations</b><div style="margin:8px 0"><label><input type="checkbox" checked> Enable share expiration</label></div><input type="date" id="ex" value="${S.exp}"><div style="color:#616161;font-size:12px;margin-top:4px">Access will be automatically revoked after the set date</div></div>`;
-if(S.step===2)b=`<h3>Preview</h3><div class="card" style="display:flex;gap:16px;align-items:center">${ic('share',40)}<div><b style="font-size:16px">DataShare</b> <span class="tag">Expiry ${S.exp}</span><br><span style="color:#616161">Source workspace NewYorkTaxiSales · Fabric tenant · ${modeName()}</span></div></div>
+if(S.step===2)b=`<h3>Preview</h3><div class="card" style="display:flex;gap:16px;align-items:center">${ic('share',40)}<div><b style="font-size:16px">${S.cur>=0?S.shName:'DataShare'+(S.shares.length?' '+(S.shares.length+1):'')}</b> <span class="tag">Expiry ${S.exp}</span><br><span style="color:#616161">Source workspace NewYorkTaxiSales · Fabric tenant · ${modeName()}</span></div></div>
 ${tabs(['Items','Recipients','Configurations'],'ptab')}${S.tab==='Items'?`<table><thead><tr><th>Shared data</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr></thead><tbody><tr><td><div class="nm">${ic('wh',18)}${S.sel}</div></td><td>Warehouse</td><td>Read</td><td>Internal Only</td></tr></tbody></table><div class="note"><span>ℹ️</span><span>${isMir()?'Recipient will receive a MirroredOneLake item plus a SqlAnalyticsEndpoint.':'Recipient will receive the entire data warehouse.'}</span></div>`:S.tab==='Recipients'?`<table><thead><tr><th>Selected users</th><th>Recipient type</th></tr></thead><tbody><tr><td>${rcpt()}</td><td>Organizational Account${cross()?' (external tenant)':''}</td></tr></tbody></table>`:`<p>Share expiration: <b>${S.exp}</b></p>`}`;
 return `<div class="wiz"><div class="wh"><div><small>Share</small><h2>${['Select data','Recipients','Preview'][S.step]}</h2></div><div class="x"><button class="btn" id="cancel">✕</button></div></div>
 <div class="wm"><div class="stp">${stp}</div><div class="wb">${b}</div></div>
 <div class="wf">${S.step?'<button class="btn o" id="back">Back</button>':''}${S.step<2?'<button class="btn p" id="next">Next</button>':'<button class="btn p" id="share">Share</button>'}<button class="btn o" id="cancel2">Cancel</button></div></div>`}
 const tabs=(a,c)=>`<div class="tabs">${a.map(t=>`<span class="${c} ${S.tab===t?'on':''}" data-t="${t}">${t}</span>`).join('')}</div>`;
 function pShare(){
-return `<div class="ph">${ic('share',36)}<div><h1>DataShare</h1><div class="sub">Share (preview)</div></div></div>
-<div class="tb"><button class="btn">＋ Add items</button><button class="btn">👤 Add recipients</button><button class="btn p" id="copy">Copy share URL</button><button class="btn" id="back2">← Workspace</button></div>
+return `<div class="ph">${ic('share',36)}<div><h1>${S.shName}</h1><div class="sub">Share (preview)</div></div></div>
+<div class="tb"><button class="btn">＋ Add items</button><button class="btn">👤 Add recipients</button><button class="btn p" id="copy">Copy share URL</button><button class="btn" id="newSh">＋ New share</button><button class="btn" id="back2">← Workspace</button></div>
 <div class="two"><div><div class="stat"><small>Shared with</small><b>1</b><small>recipients</small></div><div class="stat"><small>Acceptance</small><b>${S.accepted?'100%':'0%'}</b><small>${S.accepted?1:0} of 1 accepted</small></div><div class="stat"><small>Shared items</small><b>1</b><small>items</small></div><div class="stat"><small>Configuration</small><b style="font-size:24px">${S.exp}</b><small>Expiration</small></div><div class="stat"><small>Shared by</small> You<br><small>Shared on ${dt()}</small></div>
-${S.accepted?'':`<button class="btn t" style="margin-top:14px;width:100%" id="toC">▶ Continue as recipient (${rcpt()})</button>`}</div>
+${S.accepted?'':''}<button class="btn t" style="margin-top:14px;width:100%" id="toC">▶ Continue as recipient (${rcpt()})</button></div>
 <div>${tabs(['Items','Recipients','Configurations'],'ptab')}${S.tab==='Items'?`<div style="font-weight:600;margin:10px 0">Shared data</div><table><thead><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th><th>Status</th><th>Last modified</th></tr></thead><tbody><tr><td><div class="nm">${ic('wh',20)}${S.sel}</div></td><td>Warehouse</td><td>Read</td><td>Internal Only</td><td><span class="pill">Active</span></td><td>${dt()}</td></tr></tbody></table><div class="note"><span>ℹ️</span><span>Share mode: <b>${modeName()}</b></span></div>`:S.tab==='Recipients'?`<table><thead><tr><th>Recipient</th><th>Type</th><th>Tenant</th><th>Status</th></tr></thead><tbody><tr><td>${rcpt()}</td><td>Organizational Account</td><td>${cTenant()}${cross()?' <span class="tag o">cross-tenant</span>':''}</td><td>${S.accepted?'<span class="pill">Accepted</span>':'<span class="pill y">Pending</span>'}</td></tr></tbody></table>`:`<div class="stat"><small>Expiration</small><b style="font-size:24px">${S.exp}</b></div>`}</div></div>`}
 /* ---------- consumer ---------- */
+const cbar=`<button class="btn" id="cws">🗂 My workspace</button><button class="btn" id="toP">↩ Switch to producer</button>`;
+function cList(){
+const rows=S.shares.map((sh,i)=>`<tr style="cursor:pointer" data-cl="${i}"><td><div class="nm">${ic('share',20)}${sh.accepted?sh.name:'Invitation: '+sh.shName}</div></td><td>${sh.accepted?'Share (consumer)':'Pending invitation'}</td><td>${sh.mode==='iq'?'MirroredOneLake':'Database sharing'}</td><td>${sh.cx?'fabrikam.com (external)':'contoso.com (same tenant)'}</td></tr>`).join('');
+return `<div class="ph">${ic('ws',32)}<div><h1>Data warehouse clones</h1><div class="sub">Recipient workspace</div></div></div><div class="tb">${cbar}</div><div class="pad">${rows?`<table><thead><tr><th>Name</th><th>Type</th><th>Share mode</th><th>Sent from</th></tr></thead><tbody>${rows}</tbody></table>`:'<p style="color:#616161">No shares yet. Create one as the producer, then switch to the recipient.</p>'}</div>`}
 function consumer(){
-if(!S.created)return '';
-if(S.cs===null)return `<div class="ph"><h1>My workspace</h1></div><div class="tb"><button class="btn">＋ New item</button></div><div class="pad"><div class="mail"><div class="mh">✉ Outlook</div><div style="padding:16px"><b>Ambika Jagadish shared “DataShare” with you</b><div style="color:#616161;margin:4px 0 12px">From: ambika@contoso.com → ${rcpt()}</div>A Fabric IQ share is waiting for you. It expires ${S.exp}.<br><br><button class="btn p" id="openInv">Open in Fabric</button></div></div></div>`;
+if(S.clist||S.cur<0)return cList();
+if(S.cs===null)return `<div class="ph"><h1>My workspace</h1></div><div class="tb">${cbar}</div><div class="pad"><div class="mail"><div class="mh">✉ Outlook</div><div style="padding:16px"><b>Ambika Jagadish shared “${S.shName}” with you</b><div style="color:#616161;margin:4px 0 12px">From: ambika@contoso.com → ${rcpt()}</div>A Fabric IQ share (${modeName()}) is waiting for you. It expires ${S.exp}.<br><br><button class="btn p" id="openInv">Open in Fabric</button></div></div></div>`;
 if(S.cs==='sync'){const L=['Connecting to source','Applying share configurations','Pulling shared data','Finalizing'];
 return `<div class="ph">${ic('share',36)}<div><h1>${S.name}</h1><div class="sub">Shared with you</div></div></div><div class="pad" style="max-width:560px;margin:50px auto"><h2 style="font-weight:600">Syncing shared data</h2><p style="color:#616161">This might take a while, check back later to view progress.</p>${L.map((l,i)=>`<div style="padding:7px 0">${i<S.syncN?'<span style="color:var(--green)">✔</span>':i===S.syncN?'<span class="sp"></span>':'<span style="color:#bbb">○</span>'} &nbsp;${l}</div>`).join('')}</div>`}
 if(S.open){return openItem()}
 const nextIn=15-0;
 const rows=isMir()?`<tr class="oi" data-o="Audit"><td><div class="nm">${ic('mir',20)}${S.sel}</div></td><td>MirroredOneLake</td><td>Read</td><td>Internal Only</td><td><span class="pill">Active</span></td><td>${dt()}</td></tr><tr class="oi" data-o="SQL"><td><div class="nm"><span class="l"></span>${ic('sql',20)}${S.sel}</div></td><td>SqlAnalyticsEndpoint</td><td>Read</td><td>Internal Only</td><td></td><td></td></tr>`:`<tr class="oi" data-o="DW"><td><div class="nm">${ic('wh',20)}${S.sel}</div></td><td>Warehouse</td><td>Read</td><td>Internal Only</td><td><span class="pill">Active</span></td><td>${dt()}</td></tr>`;
 return `<div class="ph">${ic('share',36)}<div><h1>${S.name}</h1><div class="sub">Shared with you</div></div></div>
-<div class="tb"><button class="btn" id="ff">⏩ Fast-forward 15 min</button></div>
+<div class="tb">${cbar}<button class="btn" id="ff">⏩ Fast-forward 15 min</button></div>
 <div class="two"><div><div class="stat"><small>Shared items</small><b>1</b><small>items</small></div><div class="stat"><small>Configuration</small><b style="font-size:24px">${S.exp}</b><small>Expiration</small></div><div class="stat"><small>Sent from</small><div class="nm" style="margin-top:4px"><span class="av" style="width:24px;height:24px">MI</span>contoso.com</div><small>${cross()?'External tenant':'Same tenant'}</small></div></div>
 <div><div class="note"><span>🔄</span><span><b>Log shipping</b> refreshes this data every <b>15 minutes</b>. Last refresh: ${S.ff?S.ff*15+' min ago · sync #'+S.ff+' applied (+1,204 rows in dbo.Trips)':'just now'}.<div class="lg"><i style="width:${S.ff?100:30}%"></i></div></span></div>
-${tabs(['Items','Configurations'],'ctab')}${S.tab==='Configurations'?`<div class="stat"><small>Expiration</small><b style="font-size:24px">${S.exp}</b></div>`:`<div style="font-weight:600;margin:10px 0">Shared data</div><table><thead><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th><th>Status</th><th>Last modified</th></tr></thead><tbody>${rows}</tbody></table><div style="color:#616161;font-size:12px;margin-top:8px">${isMir()?'MirroredOneLake + SqlAnalyticsEndpoint – open an item to explore.':'Self (DW share): entire data warehouse. <span class="tag o">Placeholder warehouse until implemented</span>'}</div>`}</div></div>`}
+${tabs(['Items','Configurations'],'ctab')}${S.tab==='Configurations'?`<div class="stat"><small>Expiration</small><b style="font-size:24px">${S.exp}</b></div>`:`<div style="font-weight:600;margin:10px 0">Shared data</div><table><thead><tr><th>Name</th><th>Type</th><th>Permissions</th><th>Sensitivity</th><th>Status</th><th>Last modified</th></tr></thead><tbody>${rows}</tbody></table><div style="color:#616161;font-size:12px;margin-top:8px">${isMir()?'MirroredOneLake + SqlAnalyticsEndpoint – open an item to explore.':'Database sharing: the entire data warehouse is shared with you.'}</div>`}</div></div>`}
 function openItem(){const t=S.open==='Audit'||S.open==='SQL'||S.open==='DW';
 const kind=S.open==='Audit'?'mir':S.open==='SQL'?'sql':'wh';
-const lbl={Audit:'MirroredOneLake',SQL:'SQL analytics endpoint',DW:'Warehouse (dummy – Self mode in progress)'}[S.open];
-return `<div class="ph">${ic(kind,36)}<div><h1>${S.sel}</h1><div class="sub">${lbl}</div></div></div><div class="tb"><button class="btn" id="bk">← ${S.name}</button>${S.open!=='Audit'?'<button class="btn t" id="run">▶ Run</button>':''}</div>
+const lbl={Audit:'MirroredOneLake',SQL:'SQL analytics endpoint',DW:'Warehouse (Database sharing)'}[S.open];
+return `<div class="ph">${ic(kind,36)}<div><h1>${S.sel}</h1><div class="sub">${lbl}</div></div></div><div class="tb">${cbar}<button class="btn" id="bk">← ${S.name}</button>${S.open!=='Audit'?'<button class="btn t" id="run">▶ Run</button>':''}</div>
 <div class="grid2" style="height:calc(100% - 100px)"><div class="tree"><b>Explorer</b><div>▾ ${S.sel}</div><div style="margin-left:14px">▾ Schemas</div><div style="margin-left:28px">▾ dbo</div><div style="margin-left:42px">▦ Trips</div><div style="margin-left:42px">▦ Zones</div><div style="margin-left:42px">▦ Vendors</div></div>
-<div style="padding:16px">${S.open==='Audit'?`<div class="note"><span>ℹ️</span><span>Mirrored tables are read-only Delta tables in OneLake. Use the SQL analytics endpoint to query them with T-SQL.</span></div><table><thead><tr><th>Table</th><th>Rows</th><th>Format</th></tr></thead><tbody><tr><td>dbo.Trips</td><td>${(2418330+S.ff*1204).toLocaleString()}</td><td>Delta</td></tr><tr><td>dbo.Zones</td><td>265</td><td>Delta</td></tr><tr><td>dbo.Vendors</td><td>3</td><td>Delta</td></tr></tbody></table>`:`${S.open==='DW'?'<div class="note w"><span>🚧</span><span>Self (DW share) is not implemented yet. This is a placeholder warehouse.</span></div>':''}<pre>SELECT TOP 3 * FROM dbo.Trips;</pre>${S.ran?`<table><thead><tr><th>vendor</th><th>pickup_ts</th><th>fare</th></tr></thead><tbody><tr><td>CMT</td><td>2026-12-04 08:01</td><td>14.50</td></tr><tr><td>VTS</td><td>2026-12-04 08:03</td><td>9.00</td></tr><tr><td>CMT</td><td>2026-12-04 08:05</td><td>22.75</td></tr></tbody></table><div style="color:#616161;margin-top:6px">Total rows now: ${(2418330+S.ff*1204).toLocaleString()} (refreshes every 15 min)</div>`:''}`}</div></div>`}
-function dlg(){if(S.role!=='c'||S.cs!=='prev')return '';
+<div style="padding:16px">${S.open==='Audit'?`<div class="note"><span>ℹ️</span><span>Mirrored tables are read-only Delta tables in OneLake. Use the SQL analytics endpoint to query them with T-SQL.</span></div><table><thead><tr><th>Table</th><th>Rows</th><th>Format</th></tr></thead><tbody><tr><td>dbo.Trips</td><td>${(2418330+S.ff*1204).toLocaleString()}</td><td>Delta</td></tr><tr><td>dbo.Zones</td><td>265</td><td>Delta</td></tr><tr><td>dbo.Vendors</td><td>3</td><td>Delta</td></tr></tbody></table>`:`${S.open==='DW'?'<div class="note"><span>ℹ️</span><span>This is the entire shared warehouse (Database sharing), read-only.</span></div>':''}<pre>SELECT TOP 3 * FROM dbo.Trips;</pre>${S.ran?`<table><thead><tr><th>vendor</th><th>pickup_ts</th><th>fare</th></tr></thead><tbody><tr><td>CMT</td><td>2026-12-04 08:01</td><td>14.50</td></tr><tr><td>VTS</td><td>2026-12-04 08:03</td><td>9.00</td></tr><tr><td>CMT</td><td>2026-12-04 08:05</td><td>22.75</td></tr></tbody></table><div style="color:#616161;margin-top:6px">Total rows now: ${(2418330+S.ff*1204).toLocaleString()} (refreshes every 15 min)</div>`:''}`}</div></div>`}
+function dlg(){if(S.role!=='c'||S.cs!=='prev'||S.clist||S.cur<0)return '';
 return `<div class="mod"><div class="dlg"><small style="color:#616161">Fabric IQ Share</small><h2 style="margin:2px 0 14px;font-weight:600">Preview incoming share</h2>
 <label>Item name*</label><br><input type="text" id="iname" value="${S.name}" style="width:100%"><br><br><label>Select workspace*</label><br><select id="iws" style="width:100%"><option>Data warehouse clones</option><option>Analytics</option></select>
 <div class="card" style="display:flex;gap:12px;align-items:center"><div class="av">MI</div><div><b>${S.created?'contoso.com':''}</b> <span class="tag">${cross()?'External tenant':'Same tenant'}</span><br><span style="color:#616161">Fabric tenant · Share expiration ${S.exp}</span></div></div>
 <table><thead><tr><th>Shared data</th><th>Type</th><th>Permissions</th><th>Sensitivity</th></tr></thead><tbody>${isMir()?`<tr><td><div class="nm">${ic('mir',18)}${S.sel}</div></td><td>MirroredOneLake</td><td>Read</td><td>Internal Only</td></tr><tr><td><div class="nm"><span class="l"></span>${ic('sql',18)}${S.sel}</div></td><td>SqlAnalyticsEndpoint</td><td>Read</td><td>Internal Only</td></tr>`:`<tr><td><div class="nm">${ic('wh',18)}${S.sel}</div></td><td>Warehouse</td><td>Read</td><td>Internal Only</td></tr>`}</tbody></table>
 <div style="display:flex;gap:8px;margin-top:18px"><button class="btn p" id="accept">Accept and create item</button><button class="btn o" id="decl">Cancel</button></div></div></div>`}
+function whView(){const n=S.whSel;
+return `<div class="ph">${ic('wh',36)}<div><h1>${n}</h1><div class="sub">Warehouse · NewYorkTaxiSales</div></div></div>
+<div class="tb"><button class="btn" id="bkWs">← Workspace</button><button class="btn">＋ New SQL query</button><button class="btn">New table</button><button class="btn p" id="shareWh">🔗 Share</button></div>
+<div class="grid2" style="height:calc(100% - 110px)"><div class="tree"><b>Explorer</b><div>▾ ${n}</div><div style="margin-left:14px">▾ Schemas</div><div style="margin-left:28px">▾ dbo</div><div style="margin-left:42px">▦ Trips</div><div style="margin-left:42px">▦ Zones</div><div style="margin-left:42px">▦ Vendors</div></div>
+<div style="padding:16px"><div class="note"><span>ℹ️</span><span>Use <b>Share</b> to create an IQ share for this warehouse (MirroredOneLake or Database sharing).</span></div><pre>SELECT TOP 3 * FROM dbo.Trips;</pre></div></div>`}
 /* ---------- render ---------- */
-function draw(){chrome();const m=$('#m');
-let h=S.role==='p'?(S.view==='share'?pShare():wsView()):consumer();
+function draw(){saveCur();chrome();const m=$('#m');
+let h=S.role==='p'?(S.view==='share'?pShare():S.view==='whv'?whView():wsView()):consumer();
 if(S.role==='p'&&S.view==='wiz')h=wsView()+wizard();
 m.innerHTML=h+dlg()+(S.toast?`<div class="toast">${S.toast}</div>`:'');bind()}
 function bind(){const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const grab=()=>{const e=$('#em');if(e)S.email=e.value;const x=$('#ex');if(x)S.exp=x.value};
-on('#newItem',()=>{S.panel=!S.panel;draw()});on('#xp',()=>{S.panel=false;draw()});on('#tShare',()=>{S.panel=false;S.view='wiz';S.step=0;draw()});
-$$('[data-go=share]').forEach(e=>e.onclick=()=>{S.view='share';S.tab='Items';draw()});
+on('#newItem',()=>{S.panel=!S.panel;draw()});on('#xp',()=>{S.panel=false;draw()});on('#tShare',()=>newShare()&&0||draw());
+$$('[data-go]').forEach(e=>e.onclick=()=>{loadShare(+e.dataset.go);S.view='share';S.tab='Items';draw()});
+$$('[data-wh]').forEach(e=>e.onclick=()=>{S.whSel=e.dataset.wh;S.view='whv';draw()});
+$$('[data-r]').forEach(e=>e.onclick=()=>{const r=e.dataset.r;if(S.role==='p'){if(r==='ws'){S.view='ws'}else{loadShare(+r);S.view='share';S.tab='Items'}}else{if(r==='ws'){S.clist=true}else{loadShare(+r);S.clist=false}}draw()});
+$$('[data-cl]').forEach(e=>e.onclick=()=>{loadShare(+e.dataset.cl);S.clist=false;draw()});
+on('#bkWs',()=>{S.view='ws';draw()});on('#shareWh',()=>{newShare(S.whSel);draw()});on('#newSh',()=>{newShare();draw()});
+on('#cws',()=>{S.clist=true;draw()});on('#toP',()=>{S.role='p';S.view=S.cur>=0?'share':'ws';draw()});
 $$('[data-w]').forEach(e=>e.onclick=()=>{S.sel=e.dataset.w;draw()});$$('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m;draw()});
 $$('.ptab').forEach(e=>e.onclick=()=>{S.tab=e.dataset.t;draw()});$$('.ctab').forEach(e=>e.onclick=()=>{S.tab=e.dataset.t;draw()});
 on('#next',()=>{grab();S.step++;S.tab='Items';draw()});on('#back',()=>{grab();S.step--;draw()});on('#cancel',()=>{S.view='ws';draw()});on('#cancel2',()=>{S.view='ws';draw()});
-on('#share',()=>{S.created=true;S.view='share';S.tab='Items';toast("Share created — 'DataShare' is now shared.")});
+on('#share',()=>{grab();S.cx=$('#scen').value==='cross';S.shName='DataShare'+(S.shares.length?' '+(S.shares.length+1):'');S.shares.push({});S.cur=S.shares.length-1;S.created=true;S.view='share';S.tab='Items';saveCur();toast(`Share created — '${S.shName}' is now shared.`)});
 on('#copy',()=>toast('Share URL copied to clipboard'));on('#back2',()=>{S.view='ws';draw()});
-on('#toC',()=>{S.role='c';S.cs=null;S.tab='Items';draw()});on('#openInv',()=>{S.cs='prev';draw()});on('#decl',()=>{S.cs=null;draw()});
-on('#accept',()=>{S.name=$('#iname').value||'NewYorkTaxi';S.accepted=true;S.cs='sync';S.syncN=0;S.tab='Items';toast(`Share accepted — '${S.name}' is now in your workspace.`);
-const t=setInterval(()=>{S.syncN++;if(S.syncN>=4){clearInterval(t);S.cs='done'}draw()},1000)});
+on('#toC',()=>{S.role='c';S.clist=false;S.tab='Items';draw()});on('#openInv',()=>{S.cs='prev';draw()});on('#decl',()=>{S.cs=null;draw()});
+on('#accept',()=>{S.name=$('#iname').value||'NewYorkTaxi';S.accepted=true;S.cs='sync';S.syncN=0;S.tab='Items';const idx=S.cur;toast(`Share accepted — '${S.name}' is now in your workspace.`);
+const t=setInterval(()=>{const g=S.cur===idx?S:S.shares[idx];g.syncN=(g.syncN||0)+1;if(g.syncN>=4){clearInterval(t);g.cs='done'}draw()},1000)});
 on('#ff',()=>{S.ff++;draw()});$$('.oi').forEach(e=>e.onclick=()=>{S.open=e.dataset.o;S.ran=false;draw()});on('#bk',()=>{S.open=null;draw()});on('#run',()=>{S.ran=true;draw()})}
-$('#scen').onchange=()=>{S=fresh();draw()};$('#reset').onclick=()=>{S=fresh();draw()};
+$('#scen').onchange=()=>{draw()};$('#reset').onclick=()=>{S=fresh();draw()};
 draw();
 </script></body></html>
