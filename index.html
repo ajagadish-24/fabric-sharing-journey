@@ -132,8 +132,8 @@ if(S.step===0)b=`<h3>Select data</h3><div style="color:#616161">Select a support
 <table><thead><tr><th></th><th>Name</th><th>Type</th><th>Capacity region</th><th>Owner</th><th>Sensitivity</th></tr></thead><tbody>${WHS.map(n=>`<tr data-w="${n}" style="cursor:pointer"><td><input type="radio" ${S.sel===n?'checked':''}></td><td><div class="nm">${ic('wh',18)}${n}</div></td><td>Warehouse</td><td>East US 2 EUAP</td><td>Ambika</td><td>Internal Only</td></tr>`).join('')}</tbody></table></div>`;
 if(S.step===1)b=`<h3>Share as</h3><div style="color:#616161">Choose how “${S.sel}” is shared with recipients.</div>
 <div class="card"><b>Share as</b><div style="color:#616161;margin-bottom:10px">Choose what the recipient receives for “${S.sel}”.</div>
-<select id="shareAs" style="min-width:380px;padding:6px"><option value="iq" ${S.mode==='iq'?'selected':''}>Share as OneLake mirrored item (published tables)</option><option value="db" ${S.mode==='db'?'selected':''} ${cross()?'disabled':''}>Share as Database (entire warehouse)${cross()?' – not available across tenants':''}</option></select>
-<div class="res" style="margin-top:12px">${resHTML(S.mode)}</div>
+<div class="modes"><div class="mode ${S.mode==='iq'?'on':''}" data-m="iq"><div class="nm"><input type="radio" ${S.mode==='iq'?'checked':''}><b>Share as Mirrored OneLake</b><span class="tag b">Published tables</span></div><div style="color:#616161;margin-top:6px">Shares the published OneLake tables as a mirrored item with a SQL analytics endpoint.</div><div class="res">${resHTML('iq')}</div></div>
+<div class="mode ${S.mode==='db'?'on':''}" ${cross()?'style="opacity:.5;cursor:not-allowed"':'data-m="db"'}><div class="nm"><input type="radio" ${S.mode==='db'?'checked':''} ${cross()?'disabled':''}><b>Share as Data warehouse</b><span class="tag b">Database sharing</span>${cross()?'<span class="tag o">Not available across tenants</span>':''}</div><div style="color:#616161;margin-top:6px">Shares the entire data warehouse with the recipient.</div><div class="res">${resHTML('db')}</div></div></div>
 ${cross()?`<div class="note w"><span>⚠️</span><span><b>Cross-tenant:</b> only “Share as OneLake mirrored item” is offered. Full-database sharing across tenants is not planned through June.</span></div>`:`<div class="note"><span>ℹ️</span><span><b>Same tenant:</b> Database sharing is the near-term priority (target June 30, preview). It depends on OneLake Security (public preview ~May/June) and is kept in sync by log shipping.</span></div>`}
 <div class="note"><span>ℹ️</span><span>One share is one package for one set of recipients. To give Warehouse A and Warehouse B to different recipient groups, create two separate shares.</span></div></div>`;
 if(S.step===2)b=`<h3>Recipients</h3><div class="card"><b>Share recipients</b><p style="color:#424242">You can share data ${cross()?'<b>across tenants</b>':'within your tenant or across tenants'}, using organizational accounts or service principals. Recipients receive an email with instructions once you create the share item.</p>
@@ -194,7 +194,7 @@ if(S.role==='p'&&S.view==='wiz')h=wsView()+wizard();
 m.innerHTML=h+dlg()+(S.toast?`<div class="toast">${S.toast}</div>`:'');bind()}
 function bind(){const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const grab=()=>{const e=$('#em');if(e)S.email=e.value;const x=$('#ex');if(x)S.exp=x.value;const c=$('#cat');if(c)S.cat=c.checked};
-const sa=$('#shareAs');if(sa)sa.onchange=()=>{S.mode=sa.value;draw()};
+$$('[data-m]').forEach(e=>e.onclick=()=>{S.mode=e.dataset.m;draw()});
 on('#newItem',()=>{S.panel=!S.panel;draw()});on('#xp',()=>{S.panel=false;draw()});on('#tShare',()=>{newShare();draw()});
 $$('[data-go]').forEach(e=>e.onclick=()=>{loadShare(+e.dataset.go);S.view='share';S.tab='Items';draw()});
 $$('[data-wh]').forEach(e=>e.onclick=()=>{S.whSel=e.dataset.wh;S.view='whv';draw()});
